@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Riso-print study chart. Five inks used as a functional skill code,
+ * on a cool-biased off-white stock. Square corners, hairline rules.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --paper: #efefe9;
+  --card: #fbfbf7;
+  --card-2: #e7e7df;
+  --ink: #191c24;
+  --ink-2: #4c5364;
+  --ink-3: #787f8e;
+  --rule: #d5d5ca;
+  --rule-2: #b4b5a9;
+
+  --listen: #0b6fb4;
+  --read: #0d7a69;
+  --write: #c31f4a;
+  --speak: #9e6300;
+  --lang: #6247b0;
+
+  --ok: #0d7a69;
+  --warn: #9e6300;
+  --bad: #c31f4a;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15171d;
+    --card: #1d2028;
+    --card-2: #262a33;
+    --ink: #edede6;
+    --ink-2: #aab1bf;
+    --ink-3: #828a99;
+    --rule: #2f333d;
+    --rule-2: #474d5a;
+
+    --listen: #5fb2ea;
+    --read: #3fc1a6;
+    --write: #ff7391;
+    --speak: #eba945;
+    --lang: #a992f0;
+
+    --ok: #3fc1a6;
+    --warn: #eba945;
+    --bad: #ff7391;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #15171d;
+  --card: #1d2028;
+  --card-2: #262a33;
+  --ink: #edede6;
+  --ink-2: #aab1bf;
+  --ink-3: #828a99;
+  --rule: #2f333d;
+  --rule-2: #474d5a;
+
+  --listen: #5fb2ea;
+  --read: #3fc1a6;
+  --write: #ff7391;
+  --speak: #eba945;
+  --lang: #a992f0;
+
+  --ok: #3fc1a6;
+  --warn: #eba945;
+  --bad: #ff7391;
+
+  color-scheme: dark;
+}
+
+/* `inline` keeps the utilities pointing at the vars, so the palette
+   flips with the theme instead of being baked in at build time. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+
+  --color-listen: var(--listen);
+  --color-read: var(--read);
+  --color-write: var(--write);
+  --color-speak: var(--speak);
+  --color-lang: var(--lang);
+
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+
+  /* `skill` resolves per-subtree from --c, set by <SkillScope> */
+  --color-skill: var(--c, var(--ink-2));
+
+  --font-display: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  --radius-none: 0px;
+}
+
+@layer base {
+  * {
+    border-color: var(--rule);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--write);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--write);
+    outline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+
+@utility measure {
+  max-width: 68ch;
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
