@@ -49,6 +49,8 @@ Then fill in:
 | `DATABASE_URL` | yes | Postgres connection string |
 | `BETTER_AUTH_SECRET` | yes | Session signing key you generate yourself — `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | no | The app's own origin. Derived automatically on Vercel; set it for a custom domain or a non-default local port |
+| `RESEND_API_KEY` | no | Sends the password-reset and confirmation emails. Without it they're printed to the server log instead — fine for local work |
+| `EMAIL_FROM` | no | Sender address. Defaults to Resend's sandbox sender, which only delivers to the address that owns the Resend account |
 | `ANTHROPIC_API_KEY` | no | Enables generated exercises and essay marking. Create one at [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) |
 | `ANTHROPIC_MODEL` | no | Defaults to `claude-sonnet-5` |
 
@@ -140,6 +142,58 @@ The real constraint is that **a free project pauses after 7 days with no
 database request** and has to be unpaused by hand in the dashboard. Studying
 daily keeps it awake on its own; a long break doesn't lose data, it just means
 one click before your next session.
+
+---
+
+## Accounts and email
+
+Two things go out by email: a **confirmation link** when an account is created,
+and a **reset link** when someone forgets their password. Both are sent through
+Resend from `src/lib/email.ts` — plain `fetch` against their REST API, no extra
+dependency to keep in step with Next.
+
+**With no `RESEND_API_KEY` set nothing is mailed.** The message, the recipient
+and the link are written to the server log instead, so a fresh clone is usable
+before you sign up to anything:
+
+```
+──────────────────────────────────────────────────────────────
+ RESEND_API_KEY is not set — no email was sent.
+ To:      you@example.com
+ Subject: Reset your Band 7 password
+ Link:    http://localhost:3000/api/auth/reset-password/xxxx?callbackURL=…
+──────────────────────────────────────────────────────────────
+```
+
+Paste the link into the browser and the flow continues as it would from a real
+inbox. In production this is a footgun rather than a feature: without the key,
+resetting a password means reading the Vercel logs.
+
+### The reset flow
+
+1. `/forgot-password` posts the address to better-auth, which answers the same
+   whether or not the account exists — no way to probe for registered emails.
+2. The mailed link points at `/api/auth/reset-password/<token>`. better-auth
+   checks the token there and only then redirects to `/reset-password?token=…`,
+   so a dead link fails before the form is ever drawn.
+3. `/reset-password` sets the new password. Doing so **revokes every existing
+   session**, which is what you want if the reason for the reset was that
+   someone else had the old one.
+
+Tokens last an hour and work once.
+
+### Confirmation
+
+`requireEmailVerification` is on, so a new account has no session until the
+link is clicked, and signing in with an unconfirmed address is refused — and
+re-sends the link, so nobody is stranded by a mail that never arrived.
+Confirming signs you straight in (`autoSignInAfterVerification`) and lands on
+`/verify-email`, which forwards to `/today`. Expired links land on the same
+page with an error and a box to request another. Those links last 24 hours.
+
+Migration `0002_grandfather_verified_users` marks accounts that already existed
+as verified — they were created before the rule and would otherwise be locked
+out with no link ever sent.
 
 ---
 
@@ -252,6 +306,8 @@ Add these under **Settings → Environment Variables** before the first deploy:
 | `DATABASE_URL` | Supabase **transaction** pooler string, port `6543` |
 | `BETTER_AUTH_SECRET` | A *new* secret — `openssl rand -base64 32`. Don't reuse the local one |
 | `ANTHROPIC_API_KEY` | Your key, if you want generation and marking |
+| `RESEND_API_KEY` | Your Resend key. Without it nobody can reset a password in production — the link only reaches the Vercel logs |
+| `EMAIL_FROM` | A sender on a domain you verified in Resend |
 
 Three you do **not** need: `MIGRATION_DATABASE_URL` (migrations run from your
 machine, not from Vercel), `BETTER_AUTH_URL` (derived from

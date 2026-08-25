@@ -256,29 +256,40 @@ export function StatRow({ children }: { children: ReactNode }) {
   );
 }
 
+export type ButtonVariant = "solid" | "outline" | "ghost";
+
+/**
+ * The button's looks without the button. A <Link> that should read as a button
+ * wears this instead of wrapping one — an <a> around a <button> is invalid
+ * HTML and gives screen readers two controls where there is one.
+ */
+export function buttonClass(
+  variant: ButtonVariant = "solid",
+  className?: string,
+) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 border px-4 py-2 font-mono text-[0.72rem] font-semibold tracking-[0.1em] uppercase transition-colors",
+    "disabled:cursor-not-allowed disabled:opacity-45",
+    variant === "solid" &&
+      "border-ink bg-ink text-paper hover:bg-ink-2 hover:border-ink-2",
+    variant === "outline" &&
+      "border-rule-2 bg-card text-ink hover:border-ink hover:bg-card-2",
+    variant === "ghost" &&
+      "border-transparent bg-transparent text-ink-2 hover:text-ink",
+    className,
+  );
+}
+
 export function Button({
   children,
   variant = "solid",
   className,
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "solid" | "outline" | "ghost";
+  variant?: ButtonVariant;
 }) {
   return (
-    <button
-      {...rest}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 border px-4 py-2 font-mono text-[0.72rem] font-semibold tracking-[0.1em] uppercase transition-colors",
-        "disabled:cursor-not-allowed disabled:opacity-45",
-        variant === "solid" &&
-          "border-ink bg-ink text-paper hover:bg-ink-2 hover:border-ink-2",
-        variant === "outline" &&
-          "border-rule-2 bg-card text-ink hover:border-ink hover:bg-card-2",
-        variant === "ghost" &&
-          "border-transparent bg-transparent text-ink-2 hover:text-ink",
-        className,
-      )}
-    >
+    <button {...rest} className={buttonClass(variant, className)}>
       {children}
     </button>
   );
